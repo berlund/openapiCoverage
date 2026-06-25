@@ -1,11 +1,12 @@
 import { AxiosError, AxiosInstance } from 'axios';
-import CoverageModel, { ApiOptions, Options, ReportOptions } from './CoverageModel';
+import CoverageModel from './CoverageModel';
+import { ApiOptions, ReportOptions } from './model/Options';
 
 export class OpenApiCoverage {
   private coverageModel: CoverageModel;
 
-  private constructor(axiosInstance: AxiosInstance, options?: Options) {
-    this.coverageModel = new CoverageModel(options);
+  private constructor(axiosInstance: AxiosInstance, debug?: boolean) {
+    this.coverageModel = new CoverageModel(debug);
     this.registerInterceptor(axiosInstance);
   }
 
@@ -18,8 +19,16 @@ export class OpenApiCoverage {
    * @return {*} an instance of OpenApiCoverage
    * @memberof OpenApiCoverage
    */
-  static use(axiosInstance: AxiosInstance, options?: Options){
-    return new OpenApiCoverage(axiosInstance, options);
+  static use(axiosInstance: AxiosInstance) {
+    return new OpenApiCoverage(axiosInstance);
+  }
+
+  static aggregate(options?: ReportOptions) {
+    CoverageModel.aggregateResults(options);
+  }
+
+  static reset() {
+    CoverageModel.resetResults();
   }
 
   /**
@@ -29,27 +38,19 @@ export class OpenApiCoverage {
    * @return {*} an instance of OpenApiCoverage
    * @memberof OpenApiCoverage
    */
-    use(axiosInstance: AxiosInstance){
-      this.registerInterceptor(axiosInstance);
-      return this;
-    }
+  use(axiosInstance: AxiosInstance) {
+    this.registerInterceptor(axiosInstance);
+    return this;
+  }
 
   /**
    * Use a given specification for measuring coverage
    * @param specPath the file path to an Open API specification document in YAML.
    * @returns 
    */
-  withSpecificationFromFile(specPath: string, options?: ApiOptions){
+  withSpecificationFromFile(specPath: string, options?: ApiOptions) {
     this.coverageModel.registerSpecFromYaml(specPath, options);
     return this;
-  }
-
-  /**
-   * Prints a coverage report to the console
-   * @param options The report options
-   */
-  printCoverage(options?: ReportOptions){
-    this.coverageModel.printCoverage(options);
   }
 
   private registerInterceptor(axiosInstance: AxiosInstance): void {

@@ -1,4 +1,4 @@
 import { OpenApiCoverage } from "./OpenApiCoverage"
-import { Options, ReportOptions, ApiOptions } from './CoverageModel';
+import { ApiOptions, ReportOptions } from "./model/Options"
 
-export { OpenApiCoverage, Options, ReportOptions, ApiOptions }
+export { OpenApiCoverage, ReportOptions, ApiOptions }

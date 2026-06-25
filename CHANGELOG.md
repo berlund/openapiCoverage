@@ -6,6 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+###  Changed
+- Output needs to be triggered in Jest's global teardown hook
+- Changed report output options
+
+### Added
+- Support for running multiple test files and aggregation of results
+- Simple statistics in console output
+- Output of coverage data in JSON
+- aggregate() for aggregating coverage results
+- exported type definitions
+
+### Removed
+- No more report options when constructing the Coverage object
+- printCoverage function
 
 ## [0.0.5] - 2024-05-27
 

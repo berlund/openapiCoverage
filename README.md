@@ -47,15 +47,41 @@ In case the path of your API calls isn't entirely defined in the API's paths but
 
 ### Report generation
 
-#### Console
-After your tests have been run, you can print a coverage report on the console. 
+Jest usually runs multiple processes to run tests in parallel. In order to aggregate the results from several test files, you need to specifiy a global teardown in your `jest.config.js`:
 
 ```js
- afterAll(() => {
-    coverage.printCoverage();
-  })
+module.exports = {
+  globalTeardown: './teardown.js',
+};
 ```
-This will result in something like the following. 
+
+and define the teardown in `teardown.js` like this:
+
+```js
+const { OpenApiCoverage } = require('@berlund/openapicoverage')
+
+module.exports = () => {
+  OpenApiCoverage.aggregate()
+
+};
+
+```
+
+#### Coverage report files
+
+
+The aggregate function accepts some output options:
+
+| Property| type|default| Description |
+|------------|-------|--|-----------------------|
+| reportFormat | `none` \| `html` \| `json` \| `table` | `none`| Some ugly `html` output,  the calculated coverage as a `json` object or some ascii formatted `table`
+| outputPath | `string` | empty| A file path where output should be written to. Ignored if output format is set to none. Will default to the current working directory
+|showZeroCounts| `boolean`|false| Include endpoints with a zero count in the reports
+
+
+#### Coverage report on console
+
+Furthermore options accepts `consoleOutput` which is set to `true` by default and will result a nicely formatted tabled printed to the console:
 
 ```
     ╔══════════════════════════════════╤════════╤════════╤═══════╗
@@ -65,26 +91,7 @@ This will result in something like the following.
     ╟──────────────────────────────────┼────────┼────────┼───────╢
     ║ https://example.com/path/to/post │ post   │ 202    │ 1     ║
     ╚══════════════════════════════════╧════════╧════════╧═══════╝
-
 ```
 
-The following options will output all combinations of path, method and response status, even if they haven't been called:
 
-```js
-coverage.printCoverage({ showZeroCounts: true })
-```
-
-#### File report
-Another option is to configure a file output which is updated on every Api call:
-
-```js
-OpenApiCoverage.use(axiosInstance, options)
-```
-
-where options can have the following properties:
-
-| Property| type| Description |
-|------------|-------|-------------------------|
-| outputFormat | `none` \| `html` | `none` disables file output (default) or simple HTML formatted output |
-| outputPath | `string` | A file path where output should be written to. Ignored if output format is set to none. Will default to the current working directory
 
